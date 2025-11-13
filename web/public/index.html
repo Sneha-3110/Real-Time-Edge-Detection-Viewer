@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edge Detector - Web Viewer</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Edge Detector Web Viewer</h1>
+            <p class="subtitle">Real-Time Frame Processing Monitor</p>
+        </header>
+
+        <main>
+            <div class="viewer-section">
+                <div class="frame-container">
+                    <h2>Original Frame</h2>
+                    <canvas id="originalCanvas" width="640" height="480"></canvas>
+                    <p class="caption">Raw camera input</p>
+                </div>
+
+                <div class="frame-container">
+                    <h2>Processed Frame</h2>
+                    <canvas id="processedCanvas" width="640" height="480"></canvas>
+                    <p class="caption">Edge detection applied</p>
+                </div>
+            </div>
+
+            <div class="stats-section">
+                <h2>Frame Statistics</h2>
+                <div class="stats-grid">
+                    <div class="stat-item">
+                        <span class="stat-label">Resolution:</span>
+                        <span class="stat-value" id="resolution">640 x 480</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">FPS:</span>
+                        <span class="stat-value" id="fps">15</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Processing Time:</span>
+                        <span class="stat-value" id="processingTime">12 ms</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Status:</span>
+                        <span class="stat-value status-active" id="status">Active</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="controls-section">
+                <button id="loadSampleBtn" class="btn-primary">Load Sample Frame</button>
+                <button id="toggleModeBtn" class="btn-secondary">Toggle Detection Mode</button>
+            </div>
+
+            <div class="info-section">
+                <h3>About This Viewer</h3>
+                <p>This TypeScript-based web viewer demonstrates the integration between the Android native 
+                processing and a web-based display layer. In a full implementation, this would receive 
+                real-time processed frames from the Android app via WebSocket or HTTP endpoints.</p>
+                
+                <h3>Technology Stack</h3>
+                <ul>
+                    <li><strong>Android:</strong> Camera2 API, OpenGL ES 2.0</li>
+                    <li><strong>Native:</strong> C++ with OpenCV (JNI bridge)</li>
+                    <li><strong>Web:</strong> TypeScript, HTML5 Canvas, Express</li>
+                    <li><strong>Processing:</strong> Canny edge detection algorithm</li>
+                </ul>
+            </div>
+        </main>
+
+        <footer>
+            <p>Edge Detector - RnD Intern Assessment | OpenGL + Android + OpenCV + TypeScript</p>
+        </footer>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
