@@ -65,7 +65,7 @@ class MainActivity : AppCompatActivity() {
     
     private fun setupGLSurfaceView() {
         glSurfaceView.setEGLContextClientVersion(2)
-        renderer = EdgeDetectorRenderer(this) { processedData ->
+        renderer = EdgeDetectorRenderer(this, glSurfaceView) { processedData ->
             updateFPS()
         }
         glSurfaceView.setRenderer(renderer)

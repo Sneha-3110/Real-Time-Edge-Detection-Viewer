@@ -1,0 +1,61 @@
+# Android
+*.iml
+.gradle
+/local.properties
+/.idea/
+.DS_Store
+/build
+/captures
+.externalNativeBuild
+.cxx
+*.apk
+*.ap_
+*.aab
+
+# Gradle
+.gradle/
+build/
+gradlew
+gradlew.bat
+gradle/
+
+# NDK
+obj/
+.externalNativeBuild/
+.cxx/
+*.so
+*.o
+
+# OpenCV SDK (download separately)
+opencv/
+
+# Node.js / TypeScript
+web/node_modules/
+web/dist/
+web/*.log
+web/npm-debug.log*
+web/yarn-debug.log*
+web/yarn-error.log*
+
+# Compiled files
+*.class
+*.dex
+*.jar
+
+# Log files
+*.log
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE
+*.swp
+*~
+.vscode/
+.idea/
+
+# Generated files
+bin/
+gen/
+out/

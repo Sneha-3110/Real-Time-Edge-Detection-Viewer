@@ -26,7 +26,8 @@ Java_com_edgedetector_renderer_EdgeDetectorRenderer_nativeProcessFrame(
     jobject /* this */,
     jbyteArray inputData,
     jint width,
-    jint height
+    jint height,
+    jboolean enableEdgeDetection
 ) {
     if (g_detector == nullptr) {
         g_detector = new edgedetector::EdgeDetector();
@@ -34,6 +35,11 @@ Java_com_edgedetector_renderer_EdgeDetectorRenderer_nativeProcessFrame(
     
     // Get input data
     jbyte* inputBytes = env->GetByteArrayElements(inputData, nullptr);
+    if (inputBytes == nullptr) {
+        LOGI("Failed to get byte array elements");
+        return env->NewByteArray(0);
+    }
+    
     jsize inputLength = env->GetArrayLength(inputData);
     
     // Process frame
@@ -41,14 +47,19 @@ Java_com_edgedetector_renderer_EdgeDetectorRenderer_nativeProcessFrame(
         reinterpret_cast<uint8_t*>(inputBytes),
         width,
         height,
-        true
+        enableEdgeDetection == JNI_TRUE
     );
     
     // Release input data
     env->ReleaseByteArrayElements(inputData, inputBytes, JNI_ABORT);
     
-    // Create output array
+    // Create output array with error checking
     jbyteArray outputArray = env->NewByteArray(outputData.size());
+    if (outputArray == nullptr) {
+        LOGI("Failed to allocate output array");
+        return env->NewByteArray(0);
+    }
+    
     env->SetByteArrayRegion(
         outputArray,
         0,

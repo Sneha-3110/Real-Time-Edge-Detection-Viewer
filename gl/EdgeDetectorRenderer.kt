@@ -17,11 +17,13 @@ import javax.microedition.khronos.opengles.GL10
 
 class EdgeDetectorRenderer(
     private val context: Context,
+    private val glSurfaceView: GLSurfaceView,
     private val onFrameProcessed: (ByteArray) -> Unit
 ) : GLSurfaceView.Renderer, SurfaceTexture.OnFrameAvailableListener {
 
     private var program = 0
     private var textureId = 0
+    private var processedTextureId = 0
     private var surfaceTexture: SurfaceTexture? = null
     private var vertexBuffer: FloatBuffer
     private var textureBuffer: FloatBuffer
@@ -37,6 +39,7 @@ class EdgeDetectorRenderer(
     
     private var surfaceWidth = 0
     private var surfaceHeight = 0
+    private var surfaceReady = false
     
     private val vertexShaderCode = """
         attribute vec4 aPosition;
@@ -91,10 +94,13 @@ class EdgeDetectorRenderer(
         
         program = createProgram(vertexShaderCode, fragmentShaderCode)
         textureId = createTexture()
+        processedTextureId = createTexture()
         
         surfaceTexture = SurfaceTexture(textureId).apply {
             setOnFrameAvailableListener(this@EdgeDetectorRenderer)
+            setDefaultBufferSize(640, 480)
         }
+        surfaceReady = true
     }
     
     override fun onSurfaceChanged(gl: GL10?, width: Int, height: Int) {
@@ -140,20 +146,28 @@ class EdgeDetectorRenderer(
         synchronized(this) {
             updateSurface = true
         }
+        glSurfaceView.requestRender()
     }
     
     private fun processFrame() {
         val width = 640
         val height = 480
-        val buffer = ByteBuffer.allocateDirect(width * height * 4)
+        val buffer = ByteBuffer.allocateDirect(width * height * 4).order(ByteOrder.nativeOrder())
         
         GLES20.glReadPixels(0, 0, width, height, GLES20.GL_RGBA, GLES20.GL_UNSIGNED_BYTE, buffer)
         
-        val imageData = buffer.array()
+        val imageData = ByteArray(width * height * 4)
+        buffer.position(0)
+        buffer.get(imageData)
         
         if (edgeDetectionEnabled) {
-            val processedData = nativeProcessFrame(imageData, width, height)
-            onFrameProcessed(processedData)
+            try {
+                val processedData = nativeProcessFrame(imageData, width, height, true)
+                onFrameProcessed(processedData)
+            } catch (e: Exception) {
+                e.printStackTrace()
+                onFrameProcessed(imageData)
+            }
         } else {
             onFrameProcessed(imageData)
         }
@@ -219,6 +233,10 @@ class EdgeDetectorRenderer(
     }
     
     private fun createCaptureSession() {
+        if (!surfaceReady || surfaceTexture == null) {
+            return
+        }
+        
         val surface = Surface(surfaceTexture)
         
         try {
@@ -232,6 +250,7 @@ class EdgeDetectorRenderer(
                         captureSession = session
                         
                         captureRequestBuilder?.set(CaptureRequest.CONTROL_MODE, CameraMetadata.CONTROL_MODE_AUTO)
+                        captureRequestBuilder?.set(CaptureRequest.CONTROL_AF_MODE, CameraMetadata.CONTROL_AF_MODE_CONTINUOUS_PICTURE)
                         
                         try {
                             session.setRepeatingRequest(captureRequestBuilder!!.build(), null, backgroundHandler)
@@ -240,11 +259,15 @@ class EdgeDetectorRenderer(
                         }
                     }
                     
-                    override fun onConfigureFailed(session: CameraCaptureSession) {}
+                    override fun onConfigureFailed(session: CameraCaptureSession) {
+                        android.util.Log.e("EdgeDetector", "Failed to configure camera session")
+                    }
                 },
                 backgroundHandler
             )
         } catch (e: CameraAccessException) {
+            e.printStackTrace()
+        } catch (e: IllegalStateException) {
             e.printStackTrace()
         }
     }
@@ -259,5 +282,7 @@ class EdgeDetectorRenderer(
         backgroundThread?.quitSafely()
     }
     
-    private external fun nativeProcessFrame(data: ByteArray, width: Int, height: Int): ByteArray
+    fun getSurfaceTexture(): SurfaceTexture? = surfaceTexture
+    
+    private external fun nativeProcessFrame(data: ByteArray, width: Int, height: Int, enableEdgeDetection: Boolean): ByteArray
 }
