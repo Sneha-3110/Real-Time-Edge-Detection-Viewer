@@ -7,7 +7,9 @@
 
 A real-time edge detection application demonstrating integration between Android, OpenCV (C++), OpenGL ES, JNI, and TypeScript. Built as a technical assessment for RnD Intern position.
 
-![alt text](<Screenshot 2025-11-13 232511.png>)  ![alt text](<Screenshot 2025-11-13 232522.png>) 
+<img width="369" height="811" alt="Screenshot 2025-11-13 232511" src="https://github.com/user-attachments/assets/a54583d3-9418-4910-a77b-a606d0a6c643" />
+<img width="364" height="804" alt="Screenshot 2025-11-13 232522" src="https://github.com/user-attachments/assets/88a3c156-65aa-457d-9900-d08bc3894bbd" />
+
 
 ## 📋 Table of Contents
 
