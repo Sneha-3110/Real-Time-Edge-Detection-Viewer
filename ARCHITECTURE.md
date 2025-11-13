@@ -10,19 +10,19 @@ The Edge Detector application is a multi-layered system that bridges Android Jav
 ┌─────────────────────────────────────────┐
 │         Android Application             │
 │  ┌───────────────────────────────────┐  │
-│  │  MainActivity.kt                   │  │
-│  │  - Camera permissions              │  │
-│  │  - UI controls                     │  │
-│  │  - FPS counter                     │  │
-│  └─────────────┬──────────────────────┘  │
-│                │                          │
-│  ┌─────────────▼──────────────────────┐  │
-│  │  GLSurfaceView + Renderer          │  │
-│  │  - OpenGL ES 2.0 context           │  │
-│  │  - Texture management              │  │
-│  │  - Frame buffer operations         │  │
-│  └─────────────┬──────────────────────┘  │
-└────────────────┼──────────────────────────┘
+│  │  MainActivity.kt                  │  │
+│  │  - Camera permissions             │  │
+│  │  - UI controls                    │  │
+│  │  - FPS counter                    │  │
+│  └─────────────┬─────────────────────┘  │
+│                │                        │
+│  ┌─────────────▼──────────────────────┐ │
+│  │  GLSurfaceView + Renderer          │ │
+│  │  - OpenGL ES 2.0 context           │ │
+│  │  - Texture management              │ │
+│  │  - Frame buffer operations         │ │
+│  └─────────────┬──────────────────────┘ │
+└────────────────┼────────────────────────┘
                  │
                  │ JNI Bridge
                  │
@@ -30,11 +30,11 @@ The Edge Detector application is a multi-layered system that bridges Android Jav
 │         Native C++ Layer (NDK)            │
 │  ┌───────────────────────────────────┐    │
 │  │  JNI Bridge (jni_bridge.cpp)      │    │
-│  │  - Data marshalling                │    │
-│  │  - Error handling                  │    │
-│  │  - Memory management               │    │
-│  └─────────────┬──────────────────────┘   │
-│                │                           │
+│  │  - Data marshalling               │    │
+│  │  - Error handling                 │    │
+│  │  - Memory management              │    │
+│  └─────────────┬─────────────────────┘    │
+│                │                          │
 │  ┌─────────────▼──────────────────────┐   │
 │  │  EdgeDetector (edge_detector.cpp)  │   │
 │  │  - OpenCV integration              │   │
@@ -47,15 +47,15 @@ The Edge Detector application is a multi-layered system that bridges Android Jav
 ┌───────────────────────────────────────────┐
 │         Web Layer (TypeScript)            │
 │  ┌───────────────────────────────────┐    │
-│  │  Express Server (server.js)        │    │
-│  │  - HTTP endpoints                  │    │
-│  │  - Static file serving             │    │
+│  │  Express Server (server.js)       │    │
+│  │  - HTTP endpoints                 │    │
+│  │  - Static file serving            │    │
 │  └───────────────────────────────────┘    │
 │  ┌───────────────────────────────────┐    │
-│  │  Frontend (app.ts)                 │    │
-│  │  - Canvas rendering                │    │
-│  │  - Statistics display              │    │
-│  │  - Demo frame generation           │    │
+│  │  Frontend (app.ts)                │    │
+│  │  - Canvas rendering               │    │
+│  │  - Statistics display             │    │
+│  │  - Demo frame generation          │    │
 │  └───────────────────────────────────┘    │
 └───────────────────────────────────────────┘
 ```

@@ -19,6 +19,6 @@ app.get('/', (req, res) => {
 });
 
 app.listen(PORT, '0.0.0.0', () => {
-  console.log(`Edge Detector Web Viewer running on port ${PORT}`);
+  console.log(`Running on http://localhost:${PORT}`);
   console.log(`Open your browser to view the processed frames`);
 });
