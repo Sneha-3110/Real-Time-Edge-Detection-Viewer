@@ -101,6 +101,11 @@ class EdgeDetectorRenderer(
             setDefaultBufferSize(640, 480)
         }
         surfaceReady = true
+        
+        // Start camera now that surface is ready
+        if (cameraDevice != null) {
+            createCaptureSession()
+        }
     }
     
     override fun onSurfaceChanged(gl: GL10?, width: Int, height: Int) {
@@ -110,14 +115,14 @@ class EdgeDetectorRenderer(
     }
     
     override fun onDrawFrame(gl: GL10?) {
-        synchronized(this) {
+        val hasNewFrame = synchronized(this) {
             if (updateSurface) {
                 surfaceTexture?.updateTexImage()
                 surfaceTexture?.getTransformMatrix(transformMatrix)
-                
-                processFrame()
-                
                 updateSurface = false
+                true
+            } else {
+                false
             }
         }
         
@@ -140,6 +145,11 @@ class EdgeDetectorRenderer(
         
         GLES20.glDisableVertexAttribArray(positionHandle)
         GLES20.glDisableVertexAttribArray(textureHandle)
+        
+        // Process frame AFTER rendering the camera texture, only if we have a new frame
+        if (hasNewFrame) {
+            processFrame()
+        }
     }
     
     override fun onFrameAvailable(surfaceTexture: SurfaceTexture?) {
@@ -160,15 +170,11 @@ class EdgeDetectorRenderer(
         buffer.position(0)
         buffer.get(imageData)
         
-        if (edgeDetectionEnabled) {
-            try {
-                val processedData = nativeProcessFrame(imageData, width, height, true)
-                onFrameProcessed(processedData)
-            } catch (e: Exception) {
-                e.printStackTrace()
-                onFrameProcessed(imageData)
-            }
-        } else {
+        try {
+            val processedData = nativeProcessFrame(imageData, width, height, edgeDetectionEnabled)
+            onFrameProcessed(processedData)
+        } catch (e: Exception) {
+            e.printStackTrace()
             onFrameProcessed(imageData)
         }
     }
@@ -214,7 +220,10 @@ class EdgeDetectorRenderer(
             manager.openCamera(cameraId, object : CameraDevice.StateCallback() {
                 override fun onOpened(camera: CameraDevice) {
                     cameraDevice = camera
-                    createCaptureSession()
+                    // Only create session if surface is ready, otherwise wait for onSurfaceCreated
+                    if (surfaceReady) {
+                        createCaptureSession()
+                    }
                 }
                 
                 override fun onDisconnected(camera: CameraDevice) {
@@ -225,6 +234,7 @@ class EdgeDetectorRenderer(
                 override fun onError(camera: CameraDevice, error: Int) {
                     camera.close()
                     cameraDevice = null
+                    android.util.Log.e("EdgeDetector", "Camera error: $error")
                 }
             }, backgroundHandler)
         } catch (e: SecurityException) {
